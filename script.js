@@ -70,3 +70,46 @@ yesBtn.addEventListener("click", () => {
 
     finalText.style.display = "block";
 });
+
+// === Background music ===
+// Use 'assets/takeallthelove.mp3' (place the file in the project's assets folder) or change the path below
+const AUDIO_SRC = 'assets/takeallthelove.mp3'; // or 'file:///C:/Users/cyril/Downloads/takeallthelove.mp3'
+const audio = new Audio(AUDIO_SRC);
+audio.loop = true;
+audio.volume = 0.5;
+audio.preload = 'auto';
+audio.playsInline = true;
+
+const musicBtn = document.getElementById('music-toggle');
+
+function updateMusicButton(playing) {
+    musicBtn.textContent = playing ? 'Pause music ⏸️' : 'Play music ▶️';
+    musicBtn.setAttribute('data-playing', playing ? 'true' : 'false');
+}
+
+function tryAutoplay() {
+    audio.play().then(() => {
+        updateMusicButton(true);
+    }).catch(() => {
+        // Autoplay blocked: show paused state and wait for user gesture
+        updateMusicButton(false);
+        const unlock = () => {
+            audio.play().then(() => updateMusicButton(true)).catch(() => updateMusicButton(false));
+            document.removeEventListener('click', unlock);
+        };
+        document.addEventListener('click', unlock, { once: true });
+    });
+}
+
+musicBtn.addEventListener('click', () => {
+    const playing = musicBtn.getAttribute('data-playing') === 'true';
+    if (playing) {
+        audio.pause();
+        updateMusicButton(false);
+    } else {
+        audio.play().then(() => updateMusicButton(true)).catch(() => updateMusicButton(false));
+    }
+});
+
+// Try autoplay on load
+tryAutoplay();
